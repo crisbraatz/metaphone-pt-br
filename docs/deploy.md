@@ -1,0 +1,38 @@
+# NuGet delivery
+
+The [CI workflow](../.github/workflows/ci.yml) validates pull requests into `main` and pushes to `main`. It restores locked dependencies, checks formatting, builds the entire solution with warnings treated as errors, runs tests, scans dependencies and commit history, and validates the NuGet archive. The [release workflow](../.github/workflows/release.yml) calls the same workflow and publishes the uploaded package after verifying its checksum.
+
+## Local checks
+
+Install [OSV-Scanner 2.7.1](https://github.com/google/osv-scanner/releases/tag/v2.7.1) and [gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and make them available on `PATH`. Activate the tracked hook once per clone with `git config core.hooksPath .githooks`. The hook scans staged changes for secrets and the staged tree for dependency vulnerabilities. OSV-Scanner needs access to the OSV service.
+
+You can run the CI checks locally from the repository root using the SDK in `global.json` and Python 3.
+
+```sh
+gitleaks git --log-opts="--all --full-history -m" --redact --no-banner
+osv-scanner scan source --recursive .
+dotnet restore MetaphonePtBr.slnx --locked-mode -warnaserror
+dotnet format MetaphonePtBr.slnx --no-restore --verify-no-changes
+dotnet build MetaphonePtBr.slnx --configuration Release --no-restore -warnaserror
+dotnet test MetaphonePtBr.slnx --configuration Release --no-build
+eng/pack.sh
+```
+
+The validated archive is written to `artifacts/package/`. Supply a fresh directory as the first argument when packing another version.
+
+## Mutation testing
+
+The scaffold has an empty test suite. In the change that adds the encoder and its first runnable tests, set `RUN_MUTATION_TESTS` to `true` in `ci.yml`. Confirm the regular suite discovers and runs tests and that Stryker reports at least one mutant. The repository's Stryker configuration fails the job below a 90% mutation score. CI verifies the JSON report contains mutations and uploads the reports for review, including on threshold failure.
+
+## Set up GitHub and NuGet.org
+
+1. In GitHub, protect `main` with a branch ruleset or branch protection rule. Require a pull request and the `Validate` status check from the GitHub Actions CI workflow. After the first pull request run, select the check as it appears in GitHub. Restrict creating or modifying `v*` tags to release maintainers.
+2. In GitHub **Settings → Environments**, create `nuget`. Allow deployments from tags matching `v*` and add required reviewers if supported by the repository's plan. Add the environment secret `NUGET_USER` with the NuGet.org profile name of the authorized NuGet.org user (use the profile name, not the sign-in email).
+3. Sign in to that NuGet.org account and open **Trusted Publishing**. Choose the individual or organization that owns `MetaphonePtBr` as the policy owner. For the first release, choose the intended owner and enable new-package publishing. Enable publishing new versions for subsequent releases. Scope the policy to the exact package ID `MetaphonePtBr`.
+4. Register the GitHub repository owner as `crisbraatz`, the repository as `metaphone-pt-br`, the workflow file as `release.yml`, and the environment as `nuget`. Check that the policy is active before the first release. If NuGet.org shows a temporary activation window, publish within that window or restart it. [NuGet.org Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
+
+## Rehearse and release
+
+1. Set the package version on `main` and wait for CI to pass. Open **Actions → NuGet release → Run workflow**, select `main`, and dispatch the run. Verify that the publish job is skipped and download the `nuget-package-<attempt>` artifact from the run summary.
+2. When ready to publish, create and push an annotated tag `vX.Y.Z` on the reviewed commit from `main`. Use the exact package version for `X.Y.Z`. The tag run repeats validation and rejects malformed tags or version mismatches. Approve the `nuget` deployment if the environment requires approval.
+3. Verify that NuGet.org lists the expected version after indexing. If validation fails, inspect the workflow output before tagging a corrected package version. For a published regression, unlist the affected version if needed and publish a fixed version under a new tag.

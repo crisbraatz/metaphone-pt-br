@@ -1,0 +1,21 @@
+{
+  "stryker-config": {
+    "project": "MetaphonePtBr.csproj",
+    "test-projects": [
+      "../../tests/MetaphonePtBr.Tests/MetaphonePtBr.Tests.csproj"
+    ],
+    "target-framework": "net10.0",
+    "configuration": "Release",
+    "test-runner": "vstest",
+    "reporters": [
+      "progress",
+      "html",
+      "json"
+    ],
+    "thresholds": {
+      "high": 90,
+      "low": 90,
+      "break": 90
+    }
+  }
+}

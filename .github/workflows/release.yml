@@ -1,0 +1,55 @@
+name: NuGet release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate package
+    uses: ./.github/workflows/ci.yml
+    with:
+      release-tag: ${{ github.event_name == 'push' && github.ref_name || '' }}
+
+  publish:
+    name: Publish to NuGet.org
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the validated package
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          artifact-ids: ${{ needs.validate.outputs.package-artifact-id }}
+          path: package
+          merge-multiple: true
+
+      - name: Verify package checksum
+        env:
+          PACKAGE_SHA256: ${{ needs.validate.outputs.package-sha256 }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          printf '%s  %s\n' "$PACKAGE_SHA256" "package/MetaphonePtBr.$version.nupkg" | sha256sum --check --strict
+
+      - name: Sign in to NuGet.org via OIDC
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the verified package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dotnet nuget push "package/MetaphonePtBr.$version.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

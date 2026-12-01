@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <Version>0.1.0</Version>
+    <PackageId>MetaphonePtBr</PackageId>
+    <Authors>MetaphonePtBr contributors</Authors>
+    <Description>Initial project scaffold for a Brazilian Portuguese phonetic matching library.</Description>
+    <PackageTags>phonetics;pt-BR;Brazilian-Portuguese;metaphone</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>metaphone-pt-br-package-icon.png</PackageIcon>
+    <PackageProjectUrl>https://github.com/crisbraatz/metaphone-pt-br</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/crisbraatz/metaphone-pt-br</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <EnableStrictModeForCompatibleTfms>true</EnableStrictModeForCompatibleTfms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../brand/metaphone-pt-br-package-icon.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      release-tag:
+        description: Version tag to match against the package for a release
+        type: string
+        required: false
+    outputs:
+      package-artifact-id:
+        value: ${{ jobs.validate.outputs.package-artifact-id }}
+      package-sha256:
+        value: ${{ jobs.validate.outputs.package-sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUN_MUTATION_TESTS: "false"
+    outputs:
+      package-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      package-sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        with:
+          global-json-file: global.json
+
+      - name: Install pinned security scanners
+        run: |
+          eng/install-scanners.sh "$RUNNER_TEMP/scanners"
+          printf '%s\n' "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+
+      - name: Scan commit history for secrets
+        run: gitleaks git --log-opts="--all --full-history -m" --redact --no-banner
+
+      - name: Scan dependency lockfiles
+        run: osv-scanner scan source --recursive .
+
+      - name: Restore locked dependencies
+        run: dotnet restore MetaphonePtBr.slnx --locked-mode -warnaserror
+
+      - name: Verify formatting
+        run: dotnet format MetaphonePtBr.slnx --no-restore --verify-no-changes
+
+      - name: Build with warnings as errors
+        run: dotnet build MetaphonePtBr.slnx --configuration Release --no-restore -warnaserror
+
+      - name: Run tests
+        run: dotnet test MetaphonePtBr.slnx --configuration Release --no-build
+
+      - name: Run mutation tests
+        id: mutation
+        if: env.RUN_MUTATION_TESTS == 'true'
+        run: |
+          dotnet tool restore
+          cd src/MetaphonePtBr
+          dotnet stryker --config-file ../../stryker-config.json --skip-version-check
+
+      - name: Check mutation report
+        if: steps.mutation.outcome == 'success'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          reports = list(Path("src/MetaphonePtBr/StrykerOutput").glob("*/reports/mutation-report.json"))
+          if len(reports) != 1:
+              raise SystemExit("Expected one Stryker JSON report")
+          files = json.loads(reports[0].read_text())["files"]
+          if not any(file["mutants"] for file in files.values()):
+              raise SystemExit("Stryker report contains no mutations")
+          PY
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() && steps.mutation.outcome != 'skipped' && steps.mutation.outcome != '' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mutation-reports-${{ github.run_attempt }}
+          path: src/MetaphonePtBr/StrykerOutput/*/reports/
+          if-no-files-found: error
+
+      - name: Pack and validate NuGet package
+        id: pack
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          eng/pack.sh "$RUNNER_TEMP/package" "$RELEASE_TAG"
+          checksum=$(sha256sum "$RUNNER_TEMP"/package/*.nupkg)
+          printf 'sha256=%s\n' "${checksum%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload validated package
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: nuget-package-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package/*.nupkg
+          if-no-files-found: error

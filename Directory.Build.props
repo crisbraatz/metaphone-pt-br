@@ -1,0 +1,9 @@
+<Project>
+  <Import Project=".tailor/skills/style/csharp/analyzers.props" />
+
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

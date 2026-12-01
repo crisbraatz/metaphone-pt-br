@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+gitleaks git --staged --redact --no-banner
+
+staged_tree=$(mktemp -d)
+trap 'rm -rf "$staged_tree"' EXIT
+git checkout-index --all --prefix="$staged_tree/"
+osv-scanner scan source --recursive "$staged_tree"
