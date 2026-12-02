@@ -23,7 +23,7 @@ An in-process NuGet library targets `net10.0` and `netstandard2.0`. Development 
 
 ## Architecture
 
-The package contains one class library. The encoder will expose `Metaphone.Encode` and `Metaphone.TryEncode`, with internal components for validation, normalization, and phonetic rules. Both build targets share the public contract and token behavior. Tests and benchmarks live in separate development projects.
+The package contains one class library. The encoder exposes `Metaphone.Encode` and `Metaphone.TryEncode` and applies validation, normalization, and phonetic rules in-process. Both build targets share the public contract and token behavior. Each call is independent. Tests and benchmarks live in separate development projects.
 
 ## Delivery
 
@@ -35,7 +35,7 @@ The [brand assets](../brand/) use a waveform inside a flag-inspired mark in gree
 
 ## Features
 
-The initial scaffold contains the package and development tooling. The first feature is the encoder, including input validation, accent normalization, rule evaluation, and stable token tests. Add benchmark cases and enable the 90 percent mutation requirement with that feature.
+- [Brazilian Portuguese phonetic encoder](features/phonetic-encoder.md) handles single-word validation, accent normalization, and contextual phonetic rules. The same xUnit suite runs against both package assemblies. CI enforces a 90 percent mutation score.
 
 ## Pending
 
@@ -46,3 +46,4 @@ Configure the GitHub main-branch protection checks and NuGet.org Trusted Publish
 | Date | Command | Summary |
 |---|---|---|
 | 2026-12-01 | `tailor-new-project` | Established the library scaffold and package delivery workflow. |
+| 2026-12-02 | `tailor-add-feature` | Added the phonetic encoder, tests for both package assets, and performance and mutation checks. |

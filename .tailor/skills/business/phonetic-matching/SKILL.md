@@ -19,7 +19,9 @@ Generate a phonetic token from one Brazilian Portuguese word. Applications use e
 ## Business rules
 
 - The public entry points are `Metaphone.Encode` and `Metaphone.TryEncode`.
-- Accept one word and recognize supported precomposed and decomposed accents. Reject whitespace, separators, digits, symbols, and unsupported letters.
-- `Encode` throws `ArgumentNullException` for null and `ArgumentException` for other invalid input. `TryEncode` returns false for invalid input and true for valid input, including an empty token.
+- Accept ASCII letters and ÁÀÂÃÉÊÍÓÔÕÚÜÇ in either case. Recognize the equivalent precomposed and decomposed forms. Reject whitespace, separators, digits, symbols, unsupported letters, and malformed UTF-16.
+- `Encode` throws `ArgumentNullException` for null and `ArgumentException` for other invalid input. `TryEncode` returns false with a null output for invalid input and true with the token for valid input, including an empty token.
+- Keep cedilla distinct through normalization. Evaluate contextual rules from left to right and preserve precedence where rules overlap.
+- Treat calls independently. Retain no input or token history.
 - Produce stable tokens across cultures and supported target frameworks. Use independent expected-token fixtures to check rules and Unicode normalization.
 - Measure encoding time and allocations. Keep the package usable in-process from consuming applications.

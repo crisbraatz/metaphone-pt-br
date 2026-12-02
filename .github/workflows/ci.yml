@@ -20,13 +20,14 @@ on:
 permissions:
   contents: read
 
+env:
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
 jobs:
   validate:
     name: Validate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      RUN_MUTATION_TESTS: "false"
     outputs:
       package-artifact-id: ${{ steps.upload.outputs.artifact-id }}
       package-sha256: ${{ steps.pack.outputs.sha256 }}
@@ -61,11 +62,22 @@ jobs:
         run: dotnet build MetaphonePtBr.slnx --configuration Release --no-restore -warnaserror
 
       - name: Run tests
-        run: dotnet test MetaphonePtBr.slnx --configuration Release --no-build
+        run: dotnet test --solution MetaphonePtBr.slnx --configuration Release --no-build
+
+      - name: Test the .NET Standard assembly
+        run: dotnet test --project tests/MetaphonePtBr.Tests --configuration Release --no-restore -p:MetaphoneTargetFramework=netstandard2.0
+
+      - name: Pack and validate NuGet package
+        id: pack
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          eng/pack.sh "$RUNNER_TEMP/package" "$RELEASE_TAG"
+          checksum=$(sha256sum "$RUNNER_TEMP"/package/*.nupkg)
+          printf 'sha256=%s\n' "${checksum%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Run mutation tests
         id: mutation
-        if: env.RUN_MUTATION_TESTS == 'true'
         run: |
           dotnet tool restore
           cd src/MetaphonePtBr
@@ -93,15 +105,6 @@ jobs:
           name: mutation-reports-${{ github.run_attempt }}
           path: src/MetaphonePtBr/StrykerOutput/*/reports/
           if-no-files-found: error
-
-      - name: Pack and validate NuGet package
-        id: pack
-        env:
-          RELEASE_TAG: ${{ inputs.release-tag }}
-        run: |
-          eng/pack.sh "$RUNNER_TEMP/package" "$RELEASE_TAG"
-          checksum=$(sha256sum "$RUNNER_TEMP"/package/*.nupkg)
-          printf 'sha256=%s\n' "${checksum%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Upload validated package
         id: upload

@@ -5,7 +5,7 @@
     <Version>0.1.0</Version>
     <PackageId>MetaphonePtBr</PackageId>
     <Authors>MetaphonePtBr contributors</Authors>
-    <Description>Initial project scaffold for a Brazilian Portuguese phonetic matching library.</Description>
+    <Description>Generate deterministic phonetic tokens for Brazilian Portuguese words.</Description>
     <PackageTags>phonetics;pt-BR;Brazilian-Portuguese;metaphone</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

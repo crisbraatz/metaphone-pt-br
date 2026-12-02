@@ -6,7 +6,9 @@
     ],
     "target-framework": "net10.0",
     "configuration": "Release",
-    "test-runner": "vstest",
+    "test-runner": "mtp",
+    "coverage-analysis": "off",
+    "concurrency": 1,
     "reporters": [
       "progress",
       "html",

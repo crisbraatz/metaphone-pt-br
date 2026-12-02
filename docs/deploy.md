@@ -14,7 +14,8 @@ osv-scanner scan source --recursive .
 dotnet restore MetaphonePtBr.slnx --locked-mode -warnaserror
 dotnet format MetaphonePtBr.slnx --no-restore --verify-no-changes
 dotnet build MetaphonePtBr.slnx --configuration Release --no-restore -warnaserror
-dotnet test MetaphonePtBr.slnx --configuration Release --no-build
+dotnet test --solution MetaphonePtBr.slnx --configuration Release --no-build
+dotnet test --project tests/MetaphonePtBr.Tests --configuration Release --no-restore -p:MetaphoneTargetFramework=netstandard2.0
 eng/pack.sh
 ```
 
@@ -22,7 +23,13 @@ The validated archive is written to `artifacts/package/`. Supply a fresh directo
 
 ## Mutation testing
 
-The scaffold has an empty test suite. In the change that adds the encoder and its first runnable tests, set `RUN_MUTATION_TESTS` to `true` in `ci.yml`. Confirm the regular suite discovers and runs tests and that Stryker reports at least one mutant. The repository's Stryker configuration fails the job below a 90% mutation score. CI verifies the JSON report contains mutations and uploads the reports for review, including on threshold failure.
+Stryker.NET runs against the `net10.0` assembly through Microsoft Testing Platform. It selects the full suite for each mutation and fails the job below a 90% mutation score. CI verifies that the JSON report contains mutations and uploads the reports for review, including on threshold failure. The package is built and validated before mutation testing, and CI uploads it after the gate passes.
+
+```sh
+dotnet tool restore
+cd src/MetaphonePtBr
+dotnet stryker --config-file ../../stryker-config.json --skip-version-check
+```
 
 ## Set up GitHub and NuGet.org
 
