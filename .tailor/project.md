@@ -50,3 +50,4 @@ Publish the reviewed `4.0.0` package when ready. After publication, restore the 
 | 2026-12-02 | `tailor-add-feature` | Added the phonetic encoder, tests for both package assets, and performance and mutation checks. |
 | 2026-12-04 | `tailor-add-feature` | Prepared the public documentation and validated the `4.0.0` package. |
 | 2026-12-05 | `tailor-change-feature` | Documented the phonetic conversion rules and simplified installation and usage in both readmes. |
+| 2026-12-05 | `tailor-change-feature` | Explained practical uses for phonetic tokens in both readmes and aligned their content. |

@@ -14,7 +14,13 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-087641"></a>
 </p>
 
-MetaphonePtBr turns individual words into deterministic phonetic tokens using Brazilian Portuguese rules.
+**Find words that sound alike in Brazilian Portuguese, even when the spelling differs.** MetaphonePtBr is a .NET library that turns each word into a deterministic phonetic token. For example, `Casa` and `Caza` both produce `KZ`.
+
+Use that token as a lookup key in your application. An indexed token lets you retrieve words with the same key and narrow the search to likely matches. Your application can then rank the results or verify candidates using other information.
+
+- **Name search** finds people when a query uses a different spelling of their name.
+- **Duplicate detection** flags records with similar-sounding names for review alongside other fields.
+- **Address and catalog search** finds street names and product terms when users spell a word the way it sounds.
 
 ## Installation
 

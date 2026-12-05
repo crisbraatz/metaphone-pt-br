@@ -1,6 +1,12 @@
 # MetaphonePtBr
 
-MetaphonePtBr is a .NET library that generates deterministic phonetic tokens for Brazilian Portuguese words. It targets `net10.0` and `netstandard2.0`.
+**Find words that sound alike in Brazilian Portuguese, even when the spelling differs.** MetaphonePtBr is a .NET library that turns each word into a deterministic phonetic token. For example, `Casa` and `Caza` both produce `KZ`.
+
+Use that token as a lookup key in your application. An indexed token lets you retrieve words with the same key and narrow the search to likely matches. Your application can then rank the results or verify candidates using other information.
+
+- **Name search** finds people when a query uses a different spelling of their name.
+- **Duplicate detection** flags records with similar-sounding names for review alongside other fields.
+- **Address and catalog search** finds street names and product terms when users spell a word the way it sounds.
 
 ## Installation
 
@@ -17,12 +23,74 @@ string token = Metaphone.Encode("Cristofer"); // KRSTF
 bool encoded = Metaphone.TryEncode("Christopher", out string? candidate); // true, KRSTF
 ```
 
-Each call encodes one word. The supported letters are `A–Z` and `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent accent forms yield the same token. A valid word can yield an empty token.
+Each call processes one word in memory and keeps no state between calls.
 
-`Encode` throws `ArgumentNullException` for null and `ArgumentException` for empty or unsupported input. `TryEncode` returns `false` with a null output in those cases.
+The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed forms of supported letters produce the same token. Spaces, punctuation, and digits are unsupported.
 
-See the [phonetic conversion rules](https://github.com/crisbraatz/metaphone-pt-br#phonetic-conversion-rules) and [changelog](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CHANGELOG.md).
+| Input | `Encode` | `TryEncode` |
+| --- | --- | --- |
+| `"Cristofer"` | Returns `"KRSTF"` | Returns `true` with `"KRSTF"` |
+| `"H"` | Returns an empty string | Returns `true` with an empty string |
+| `null` | Throws `ArgumentNullException` | Returns `false` with `null` |
+| Empty string or unsupported input such as `"Ana Maria"` | Throws `ArgumentException` | Returns `false` with `null` |
 
-## Credits and license
+## Phonetic conversion rules
 
-The Brazilian Portuguese phonetic rules are based on the work of [Carlos Jordão in metaphone-ptbr](https://github.com/carlosjordao/metaphone-ptbr). MetaphonePtBr is licensed under the [MIT License](https://github.com/crisbraatz/metaphone-pt-br/blob/main/LICENSE).
+The encoder folds case and supported vowel accents to uppercase base letters and preserves `Ç`. It then applies the rules from left to right. In the tables, the conversion describes the contribution of the named letter or cluster, and the examples show complete tokens. Vowels are `A`, `E`, `I`, `O`, and `U`.
+
+| Letter or cluster | Conversion | Example |
+| --- | --- | --- |
+| Vowels | Keep the first letter if it is a vowel. Omit other vowels unless the initial `H` rule keeps one. | `AEIOU` → `A` |
+| `B D F J K M V` | Keep the letter. | `BDFJKMV` → `BDFJKMV` |
+| `CH` | Emit `K` before `R` or `X` elsewhere. Consume the `H` and evaluate any `R` in its own position. | `CHRA` → `KR`, `Chaves` → `XVS` |
+| `C` outside `CH` | Emit `S` before `E` or `I`. Skip `C` before `K` or `Q`. Emit `K` elsewhere. | `CE` → `S`, `CK` → `K`, `AC` → `AK` |
+| `Ç` | Emit `S`. | `Açaí` → `AS` |
+| `G` | Emit `J` before `E` or `I`. For `GH`, emit `J` before a vowel and `GJ` otherwise, consuming the `H`. Keep `G` elsewhere. | `GE` → `J`, `GHA` → `J`, `GH` → `GJ` |
+| `H` | At the start of a word, keep and consume the following vowel if present. Otherwise skip `H` outside the cluster rules. | `HA` → `A`, `BHA` → `B` |
+| `L` | Skip `LH`. Elsewhere, keep `L` at the start of a word or before a vowel and skip it in other positions. | `Filho` → `F`, `BLA` → `BL`, `AL` → `A` |
+| `N` | Emit `M` at the end of a word. Elsewhere, skip `N` before `H` or immediately after another `N`. Keep it in other positions. | `AN` → `AM`, `ANHA` → `A`, `ANNA` → `AN` |
+| `P` | Emit `F` before `H`. Keep `P` elsewhere. | `PH` → `F`, `Pão` → `P` |
+| `Q` | Emit `K`. | `Queijo` → `KJ` |
+| `R` | Skip `R` at the start or end of a word. In other positions, skip the pair when another `R` follows and keep a single `R`. | `RA` → `""`, `AR` → `A`, `ARRA` → `A`, `BARA` → `BR` |
+| `SS`, `SH`, `SCH` | Emit `S` for `SS` and `X` for `SH` or `SCH`. Consume the full cluster. | `Cassa` → `KS`, `SH` → `X`, `SCH` → `X` |
+| Other `SC` clusters | Emit `SK` before `A`, `O`, or `U`. Emit `S` elsewhere. Consume the `C`. | `SCA` → `SK`, `SCE` → `S` |
+| Standalone `S` | Emit `Z` between vowels and `S` elsewhere. | `Casa` → `KZ`, `AS` → `AS` |
+| `T` | Keep `T`, including in `TH` where `H` is silent. | `THA` → `T` |
+| `W` | Emit `V` before a vowel, `L`, or `R`. Skip it elsewhere. | `William` → `VLM`, `WR` → `V`, `AW` → `A` |
+| `X` | Apply the first matching rule in the table below. | `EXA` → `EZ`, `TAXA` → `TKS` |
+| `Y` | Emit `I`. | `AY` → `AI` |
+| `Z` | Emit `S` at the end of a word or `Z` elsewhere. | `Luiz` → `LS`, `Caza` → `KZ` |
+
+### Rules for X
+
+| Position or neighboring letters | Conversion | Example |
+| --- | --- | --- |
+| At the start or end of a word | Emit `X`. | `X` → `X`, `DAX` → `DX` |
+| After word-initial `E` and before a vowel | Emit `Z`. | `EXE` → `EZ` |
+| After `E` and before `E` or `I` | Emit `X`. | `BEXE` → `BX` |
+| After `E` and before `C`, `P`, or `T` | Emit `S`. Consume the next letter only if it is `C`. | `EXC` → `ES`, `EXP` → `ESP`, `EXT` → `EST` |
+| After `E` in other positions | Emit `KS`. | `BEXA` → `BKS` |
+| After `A`, `I`, `O`, or `U` | Emit `KS` if that vowel starts the word or follows a letter outside the set of vowels and `C K G L R X`. Emit `X` otherwise. | `AXA` → `AKS`, `TAXA` → `TKS`, `CAXA` → `KX` |
+| All other positions | Emit `X`. | `DBXA` → `DBX` |
+
+## Supported frameworks
+
+The NuGet package includes assemblies for `net10.0` and `netstandard2.0`. Both expose the same API and are verified by the same test suite.
+
+## Project resources
+
+| Resource | Where to go |
+| --- | --- |
+| Development and benchmarks | [Contributing guide](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CONTRIBUTING.md) |
+| Questions and bug reports | [Support](https://github.com/crisbraatz/metaphone-pt-br/blob/main/SUPPORT.md) |
+| Private vulnerability reports | [Security policy](https://github.com/crisbraatz/metaphone-pt-br/blob/main/SECURITY.md) |
+| Community expectations | [Code of conduct](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CODE_OF_CONDUCT.md) |
+| Release notes and publishing | [Changelog](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CHANGELOG.md) and [NuGet delivery guide](https://github.com/crisbraatz/metaphone-pt-br/blob/main/docs/deploy.md) |
+
+## Credits
+
+The Brazilian Portuguese phonetic rules are based on the work of [Carlos Jordão in metaphone-ptbr](https://github.com/carlosjordao/metaphone-ptbr).
+
+## License
+
+[MIT](https://github.com/crisbraatz/metaphone-pt-br/blob/main/LICENSE)

@@ -31,3 +31,4 @@ Generate a phonetic token from one Brazilian Portuguese word. Applications use e
 - Keep the GitHub and NuGet examples consistent with the public contract and expected-token fixtures.
 - Credit Carlos Jordão's metaphone-ptbr work in both readmes. Use absolute resource links in the NuGet readme.
 - Keep the documented letter and cluster rules in sync with the encoder, including positional precedence and skipped letters. Verify examples against expected-token fixtures.
+- Explain phonetic lookup using practical application examples. Describe equal tokens as candidate matches. Keep the GitHub and NuGet content aligned using portable Markdown in the package.
