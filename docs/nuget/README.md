@@ -2,10 +2,10 @@
 
 MetaphonePtBr is a .NET library that generates deterministic phonetic tokens for Brazilian Portuguese words. It targets `net10.0` and `netstandard2.0`.
 
-## Install
+## Installation
 
 ```sh
-dotnet add package MetaphonePtBr --version 4.0.0
+dotnet add package MetaphonePtBr
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Each call encodes one word. The supported letters are `A–Z` and `ÁÀÂÃÉÊ�
 
 `Encode` throws `ArgumentNullException` for null and `ArgumentException` for empty or unsupported input. `TryEncode` returns `false` with a null output in those cases.
 
-See the [project README](https://github.com/crisbraatz/metaphone-pt-br#readme) and [changelog](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CHANGELOG.md).
+See the [phonetic conversion rules](https://github.com/crisbraatz/metaphone-pt-br#phonetic-conversion-rules) and [changelog](https://github.com/crisbraatz/metaphone-pt-br/blob/main/CHANGELOG.md).
 
 ## Credits and license
 

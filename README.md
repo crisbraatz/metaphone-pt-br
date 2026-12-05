@@ -14,33 +14,24 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-087641"></a>
 </p>
 
-MetaphonePtBr turns a word into a deterministic token based on how it sounds in Brazilian Portuguese. Use it to find possible matches among names and other single-word values with different spellings. For example, `Cristofer` and `Christopher` both produce `KRSTF`.
+MetaphonePtBr turns individual words into deterministic phonetic tokens using Brazilian Portuguese rules.
 
 ## Installation
 
-Once `4.0.0` is available on NuGet.org, install it with the .NET CLI.
-
 ```sh
-dotnet add package MetaphonePtBr --version 4.0.0
+dotnet add package MetaphonePtBr
 ```
 
 ## Usage
 
-Use `Encode` when the input is known to be valid. Use `TryEncode` when the input may contain unsupported characters or come from a user.
-
 ```csharp
-using System;
 using MetaphonePtBr;
 
 string token = Metaphone.Encode("Cristofer"); // KRSTF
-
-if (Metaphone.TryEncode("Christopher", out string? candidate))
-{
-    bool soundsAlike = string.Equals(token, candidate, StringComparison.Ordinal); // true
-}
+bool encoded = Metaphone.TryEncode("Christopher", out string? candidate); // true, KRSTF
 ```
 
-Matching tokens indicate a possible phonetic match. Each call processes one word in memory and keeps no state between calls.
+Each call processes one word in memory and keeps no state between calls.
 
 The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed forms of supported letters produce the same token. Spaces, punctuation, and digits are unsupported.
 
@@ -50,6 +41,45 @@ The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either c
 | `"H"` | Returns an empty string | Returns `true` with an empty string |
 | `null` | Throws `ArgumentNullException` | Returns `false` with `null` |
 | Empty string or unsupported input such as `"Ana Maria"` | Throws `ArgumentException` | Returns `false` with `null` |
+
+## Phonetic conversion rules
+
+The encoder folds case and supported vowel accents to uppercase base letters and preserves `Ç`. It then applies the rules from left to right. In the tables, the conversion describes the contribution of the named letter or cluster, and the examples show complete tokens. Vowels are `A`, `E`, `I`, `O`, and `U`.
+
+| Letter or cluster | Conversion | Example |
+| --- | --- | --- |
+| Vowels | Keep the first letter if it is a vowel. Omit other vowels unless the initial `H` rule keeps one. | `AEIOU` → `A` |
+| `B D F J K M V` | Keep the letter. | `BDFJKMV` → `BDFJKMV` |
+| `CH` | Emit `K` before `R` or `X` elsewhere. Consume the `H` and evaluate any `R` in its own position. | `CHRA` → `KR`, `Chaves` → `XVS` |
+| `C` outside `CH` | Emit `S` before `E` or `I`. Skip `C` before `K` or `Q`. Emit `K` elsewhere. | `CE` → `S`, `CK` → `K`, `AC` → `AK` |
+| `Ç` | Emit `S`. | `Açaí` → `AS` |
+| `G` | Emit `J` before `E` or `I`. For `GH`, emit `J` before a vowel and `GJ` otherwise, consuming the `H`. Keep `G` elsewhere. | `GE` → `J`, `GHA` → `J`, `GH` → `GJ` |
+| `H` | At the start of a word, keep and consume the following vowel if present. Otherwise skip `H` outside the cluster rules. | `HA` → `A`, `BHA` → `B` |
+| `L` | Skip `LH`. Elsewhere, keep `L` at the start of a word or before a vowel and skip it in other positions. | `Filho` → `F`, `BLA` → `BL`, `AL` → `A` |
+| `N` | Emit `M` at the end of a word. Elsewhere, skip `N` before `H` or immediately after another `N`. Keep it in other positions. | `AN` → `AM`, `ANHA` → `A`, `ANNA` → `AN` |
+| `P` | Emit `F` before `H`. Keep `P` elsewhere. | `PH` → `F`, `Pão` → `P` |
+| `Q` | Emit `K`. | `Queijo` → `KJ` |
+| `R` | Skip `R` at the start or end of a word. In other positions, skip the pair when another `R` follows and keep a single `R`. | `RA` → `""`, `AR` → `A`, `ARRA` → `A`, `BARA` → `BR` |
+| `SS`, `SH`, `SCH` | Emit `S` for `SS` and `X` for `SH` or `SCH`. Consume the full cluster. | `Cassa` → `KS`, `SH` → `X`, `SCH` → `X` |
+| Other `SC` clusters | Emit `SK` before `A`, `O`, or `U`. Emit `S` elsewhere. Consume the `C`. | `SCA` → `SK`, `SCE` → `S` |
+| Standalone `S` | Emit `Z` between vowels and `S` elsewhere. | `Casa` → `KZ`, `AS` → `AS` |
+| `T` | Keep `T`, including in `TH` where `H` is silent. | `THA` → `T` |
+| `W` | Emit `V` before a vowel, `L`, or `R`. Skip it elsewhere. | `William` → `VLM`, `WR` → `V`, `AW` → `A` |
+| `X` | Apply the first matching rule in the table below. | `EXA` → `EZ`, `TAXA` → `TKS` |
+| `Y` | Emit `I`. | `AY` → `AI` |
+| `Z` | Emit `S` at the end of a word or `Z` elsewhere. | `Luiz` → `LS`, `Caza` → `KZ` |
+
+### Rules for X
+
+| Position or neighboring letters | Conversion | Example |
+| --- | --- | --- |
+| At the start or end of a word | Emit `X`. | `X` → `X`, `DAX` → `DX` |
+| After word-initial `E` and before a vowel | Emit `Z`. | `EXE` → `EZ` |
+| After `E` and before `E` or `I` | Emit `X`. | `BEXE` → `BX` |
+| After `E` and before `C`, `P`, or `T` | Emit `S`. Consume the next letter only if it is `C`. | `EXC` → `ES`, `EXP` → `ESP`, `EXT` → `EST` |
+| After `E` in other positions | Emit `KS`. | `BEXA` → `BKS` |
+| After `A`, `I`, `O`, or `U` | Emit `KS` if that vowel starts the word or follows a letter outside the set of vowels and `C K G L R X`. Emit `X` otherwise. | `AXA` → `AKS`, `TAXA` → `TKS`, `CAXA` → `KX` |
+| All other positions | Emit `X`. | `DBXA` → `DBX` |
 
 ## Supported frameworks
 
