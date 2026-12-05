@@ -25,3 +25,8 @@ Generate a phonetic token from one Brazilian Portuguese word. Applications use e
 - Treat calls independently. Retain no input or token history.
 - Produce stable tokens across cultures and supported target frameworks. Use independent expected-token fixtures to check rules and Unicode normalization.
 - Measure encoding time and allocations. Keep the package usable in-process from consuming applications.
+
+## Public documentation
+
+- Keep the GitHub and NuGet examples consistent with the public contract and expected-token fixtures.
+- Credit Carlos Jordão's metaphone-ptbr work in both readmes. Use absolute resource links in the NuGet readme.

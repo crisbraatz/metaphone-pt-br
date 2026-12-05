@@ -51,7 +51,7 @@ def validate(directory, version):
         require(metadata.findtext("{*}readme") == "README.md", "Unexpected package README")
         require(metadata.findtext("{*}icon") == icon, "Unexpected package icon")
         for member, source in (
-            ("README.md", root / "README.md"),
+            ("README.md", root / "docs" / "nuget" / "README.md"),
             (icon, root / "brand" / icon),
         ):
             require(

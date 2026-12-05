@@ -1,52 +1,73 @@
-# MetaphonePtBr
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/metaphone-pt-br-logo-dark.svg">
+    <img alt="MetaphonePtBr" src="brand/metaphone-pt-br-logo-light.svg" width="440">
+  </picture>
+</p>
 
-MetaphonePtBr encodes individual Brazilian Portuguese words into deterministic phonetic tokens. The NuGet package targets `net10.0` and `netstandard2.0`.
+<h1 align="center">Phonetic matching for Brazilian Portuguese</h1>
+
+<p align="center">
+  <a href="https://www.nuget.org/packages/MetaphonePtBr"><img alt="NuGet version" src="https://img.shields.io/nuget/v/MetaphonePtBr"></a>
+  <a href="https://github.com/crisbraatz/metaphone-pt-br/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/crisbraatz/metaphone-pt-br/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="#supported-frameworks"><img alt="Targets .NET 10 and .NET Standard 2.0" src="https://img.shields.io/badge/.NET-10.0%20%7C%20Standard%202.0-512BD4"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-087641"></a>
+</p>
+
+MetaphonePtBr turns a word into a deterministic token based on how it sounds in Brazilian Portuguese. Use it to find possible matches among names and other single-word values with different spellings. For example, `Cristofer` and `Christopher` both produce `KRSTF`.
+
+## Installation
+
+Once `4.0.0` is available on NuGet.org, install it with the .NET CLI.
+
+```sh
+dotnet add package MetaphonePtBr --version 4.0.0
+```
 
 ## Usage
 
+Use `Encode` when the input is known to be valid. Use `TryEncode` when the input may contain unsupported characters or come from a user.
+
 ```csharp
+using System;
 using MetaphonePtBr;
 
 string token = Metaphone.Encode("Cristofer"); // KRSTF
 
-if (Metaphone.TryEncode("Christopher", out string? result))
+if (Metaphone.TryEncode("Christopher", out string? candidate))
 {
-    Console.WriteLine(result); // KRSTF
+    bool soundsAlike = string.Equals(token, candidate, StringComparison.Ordinal); // true
 }
 ```
 
-Each call processes one word in memory. The accepted alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed accent forms produce the same token. `Ç` has its own phonetic rule.
+Matching tokens indicate a possible phonetic match. Each call processes one word in memory and keeps no state between calls.
+
+The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed forms of supported letters produce the same token. Spaces, punctuation, and digits are unsupported.
 
 | Input | `Encode` | `TryEncode` |
-|---|---|---|
-| Valid word | Returns the token | Returns `true` and sets the output to the token |
-| Valid word with all letters bypassed, such as `H` | Returns an empty string | Returns `true` and sets the output to an empty string |
-| `null` | Throws `ArgumentNullException` | Returns `false` and sets the output to `null` |
-| Empty string or unsupported input, such as `"Ana Maria"` | Throws `ArgumentException` | Returns `false` and sets the output to `null` |
+| --- | --- | --- |
+| `"Cristofer"` | Returns `"KRSTF"` | Returns `true` with `"KRSTF"` |
+| `"H"` | Returns an empty string | Returns `true` with an empty string |
+| `null` | Throws `ArgumentNullException` | Returns `false` with `null` |
+| Empty string or unsupported input such as `"Ana Maria"` | Throws `ArgumentException` | Returns `false` with `null` |
 
-## Development
+## Supported frameworks
 
-Install the .NET 10 SDK version specified in [global.json](global.json). Run these commands from the repository root.
+The NuGet package includes assemblies for `net10.0` and `netstandard2.0`. Both expose the same API and are verified by the same test suite.
 
-```sh
-dotnet tool restore
-dotnet restore MetaphonePtBr.slnx --locked-mode
-dotnet format MetaphonePtBr.slnx --verify-no-changes --no-restore
-dotnet build MetaphonePtBr.slnx -c Release --no-restore
-dotnet test --solution MetaphonePtBr.slnx -c Release --no-build
-dotnet test --project tests/MetaphonePtBr.Tests -c Release --no-restore -p:MetaphoneTargetFramework=netstandard2.0
-dotnet pack src/MetaphonePtBr/MetaphonePtBr.csproj -c Release --no-build --no-restore -o artifacts
-```
+## Project resources
 
-Install OSV-Scanner 2.7.1 and gitleaks 8.30.1 and make both available on your PATH. Enable the repository's pre-commit checks with `git config core.hooksPath .githooks`.
+| Resource | Where to go |
+| --- | --- |
+| Development and benchmarks | [Contributing guide](CONTRIBUTING.md) |
+| Questions and bug reports | [Support](SUPPORT.md) |
+| Private vulnerability reports | [Security policy](SECURITY.md) |
+| Community expectations | [Code of conduct](CODE_OF_CONDUCT.md) |
+| Release notes and publishing | [Changelog](CHANGELOG.md) and [NuGet delivery guide](docs/deploy.md) |
 
-The benchmarks measure encoding time and managed allocations for short, long, and accented words. Run them in Release.
+## Credits
 
-```sh
-dotnet run -c Release --project benchmarks/MetaphonePtBr.Benchmarks -- --filter '*EncodingBenchmarks*'
-```
-
-See the [release guide](docs/deploy.md) for package validation and publication.
+The Brazilian Portuguese phonetic rules are based on the work of [Carlos Jordão in metaphone-ptbr](https://github.com/carlosjordao/metaphone-ptbr).
 
 ## License
 
