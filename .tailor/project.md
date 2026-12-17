@@ -27,7 +27,7 @@ The package contains one class library. The encoder exposes `Metaphone.Encode` a
 
 ## Delivery and repository
 
-Developers install [MetaphonePtBr on NuGet.org](https://www.nuget.org/packages/MetaphonePtBr). Use the NuGet listing for the current published version. The public GitHub project has one maintainer. Create a branch from `main` and open a PR back to `main`. The [repository policy](../docs/repository.md) requires `Validate`, permits self-merge, blocks deletion and force pushes, and restricts release access. Local validation passed for both assemblies and the NuGet archive. See the linked workflows for remote validation status.
+Developers install [MetaphonePtBr on NuGet.org](https://www.nuget.org/packages/MetaphonePtBr). Use the NuGet listing for the current published version. The public GitHub project has one maintainer. Create a branch from `main` and open a PR back to `main`. The [repository policy](../docs/repository.md) requires `verify`, permits self-merge, blocks deletion and force pushes, and restricts release access. Local validation passed for both assemblies and the NuGet archive. See the linked workflows for remote validation status.
 
 GitHub Actions validates pull requests and the main branch through [CI](../.github/workflows/ci.yml). The [release workflow](../.github/workflows/release.yml) validates a dry run on manual dispatch and publishes version-tagged packages to NuGet.org with Trusted Publishing. The [deployment guide](../docs/deploy.md) provides operator setup and release steps.
 
