@@ -32,12 +32,16 @@ jobs:
       package-artifact-id: ${{ steps.upload.outputs.artifact-id }}
       package-sha256: ${{ steps.pack.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+      - name: Verify the release commit belongs to main
+        if: inputs.release-tag
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -100,7 +104,7 @@ jobs:
 
       - name: Upload mutation reports
         if: ${{ !cancelled() && steps.mutation.outcome != 'skipped' && steps.mutation.outcome != '' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-reports-${{ github.run_attempt }}
           path: src/MetaphonePtBr/StrykerOutput/*/reports/
@@ -108,7 +112,7 @@ jobs:
 
       - name: Upload validated package
         id: upload
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget-package-${{ github.run_attempt }}
           path: ${{ runner.temp }}/package/*.nupkg
