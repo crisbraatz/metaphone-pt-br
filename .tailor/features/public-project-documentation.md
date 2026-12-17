@@ -44,4 +44,4 @@ Verified locally on 2026-12-17.
 
 - 2026-12-04 · Add community files and package documentation.
 - 2026-12-05 · Document phonetic rules and matching use cases.
-- 2026-12-17 · Verify the consumer example and rule tables, document empty keys and add package compatibility checks.
+- 2026-12-17 · Verify the existing examples and add package compatibility checks.

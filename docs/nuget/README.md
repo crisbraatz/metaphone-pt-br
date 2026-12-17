@@ -1,38 +1,31 @@
 # MetaphonePtBr
 
-**Find Brazilian Portuguese words that sound alike even when their spelling differs.** MetaphonePtBr turns one word into a phonetic key. For example, `Casa` and `Caza` both produce `KZ`. Use the key to find candidates for a search or duplicate check, then compare the original records before deciding whether they match.
+**Find words that sound alike in Brazilian Portuguese, even when the spelling differs.** MetaphonePtBr is a .NET library that turns each word into a deterministic phonetic token. For example, `Casa` and `Caza` both produce `KZ`.
 
-The [NuGet package](https://www.nuget.org/packages/MetaphonePtBr) supports .NET 10 and .NET Standard 2.0. It runs in memory and keeps no state between calls.
+Use that token as a lookup key in your application. An indexed token lets you retrieve words with the same key and narrow the search to likely matches. Your application can then rank the results or verify candidates using other information.
 
-## Install
+- **Name search** finds people when a query uses a different spelling of their name.
+- **Duplicate detection** flags records with similar-sounding names for review alongside other fields.
+- **Address and catalog search** finds street names and product terms when users spell a word the way it sounds.
 
-From the directory containing your .NET project, run:
+## Installation
 
 ```sh
 dotnet add package MetaphonePtBr
 ```
 
-## Find a candidate match
+## Usage
 
 ```csharp
-using System;
 using MetaphonePtBr;
 
-string storedKey = Metaphone.Encode("Cristofer");
-string query = "Christopher";
-
-if (Metaphone.TryEncode(query, out string? queryKey) &&
-    queryKey.Length > 0 && queryKey == storedKey)
-{
-    Console.WriteLine($"Candidate match: {queryKey}");
-}
+string token = Metaphone.Encode("Cristofer"); // KRSTF
+bool encoded = Metaphone.TryEncode("Christopher", out string? candidate); // true, KRSTF
 ```
 
-This prints `Candidate match: KRSTF`. Use `Encode` for validated input and `TryEncode` when a user can enter an unsupported word.
+Each call processes one word in memory and keeps no state between calls.
 
-## Input and return values
-
-Pass one word at a time. The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed forms of supported letters produce the same token. Spaces, punctuation and digits are unsupported.
+The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍÓÔÕÚÜÇ`, in either case. Equivalent precomposed and decomposed forms of supported letters produce the same token. Spaces, punctuation, and digits are unsupported.
 
 | Input | `Encode` | `TryEncode` |
 | --- | --- | --- |
@@ -40,14 +33,6 @@ Pass one word at a time. The supported alphabet is `A–Z` plus `ÁÀÂÃÉÊÍ�
 | `"H"` | Returns an empty string | Returns `true` with an empty string |
 | `null` | Throws `ArgumentNullException` | Returns `false` with `null` |
 | Empty string or unsupported input such as `"Ana Maria"` | Throws `ArgumentException` | Returns `false` with `null` |
-
-## Use keys in a search index
-
-- **Names** — Split a full name into words before encoding. Store nonempty keys alongside the original spelling and apply the same splitting rules to queries.
-- **Duplicates** — Group records by key, then check other fields before merging. Different people can share a key.
-- **Addresses and products** — Index words from street or product names. Keep house numbers and product codes in separate fields for exact comparisons.
-
-Skip empty keys when indexing. Otherwise, unrelated words such as `H` and `LH` would match each other.
 
 ## Phonetic conversion rules
 

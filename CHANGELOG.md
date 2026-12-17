@@ -6,7 +6,6 @@
 
 ### Added
 
-- A runnable candidate-matching example in the GitHub and NuGet readmes, with guidance on empty keys and multi-word searches.
 - Package checks for API compatibility with 4.0.0, XML documentation, unexpected runtime dependencies and consistency between the two readmes.
 - A release check that requires the tagged commit to belong to the history of `main`.
 
