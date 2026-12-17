@@ -1,12 +1,17 @@
 # Agent instructions
 
-This project is managed with Tailor.
+This project is managed with [Tailor](https://github.com/crisbraatz/tailor).
 
-Before changing the project:
+Before changing anything:
 
-1. Read `.tailor/project.md` and `.tailor/state.json`.
-2. Follow the applicable skills in `.tailor/skills/`.
-3. Follow the example in `.tailor/exemplar.md` when it exists.
-4. Follow the protocol in `~/.tailor/app/core/README.md` when Tailor is installed.
+1. Read `.tailor/project.md` (what the project is and has delivered) and `.tailor/state.json`.
+2. Follow the project skills in `.tailor/skills/` (`tech/`, `style/`, `business/`, and `local/` when present).
+3. Write code like `.tailor/exemplar.md` points to, when it exists.
+4. Follow the Tailor protocol in `~/.tailor/app/core/README.md` when Tailor is installed.
 
-Use the Tailor commands to add, change, or remove functionality. Treat warnings as errors.
+To add, change or remove functionality, use the Tailor commands (`tailor` shows the next step) so the
+project memory stays correct. Warnings are errors; never leave one behind.
+
+Use a topic branch from `main` and open a PR targeting `main`. Verify the public API and token behavior
+on both package targets. Keep the GitHub and NuGet readmes aligned. Publishing to NuGet requires
+separate release approval.

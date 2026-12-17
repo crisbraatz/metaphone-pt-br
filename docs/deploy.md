@@ -4,7 +4,7 @@ The [CI workflow](../.github/workflows/ci.yml) validates pull requests into `mai
 
 ## Local checks
 
-Install [OSV-Scanner 2.7.1](https://github.com/google/osv-scanner/releases/tag/v2.7.1) and [gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and make them available on `PATH`. Activate the tracked hook once per clone with `git config core.hooksPath .githooks`. The hook scans staged changes for secrets and the staged tree for dependency vulnerabilities. OSV-Scanner needs access to the OSV service.
+Install [OSV-Scanner 2.8.0](https://github.com/google/osv-scanner/releases/tag/v2.8.0) and [gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and make them available on `PATH`. Activate the tracked hook once per clone with `git config core.hooksPath .githooks`. The hook scans staged changes for secrets and the staged tree for dependency vulnerabilities. OSV-Scanner needs access to the OSV service.
 
 You can run the CI checks locally from the repository root using the SDK in `global.json` and Python 3.
 
@@ -19,7 +19,7 @@ dotnet test --project tests/MetaphonePtBr.Tests --configuration Release --no-res
 eng/pack.sh
 ```
 
-The validated archive is written to `artifacts/package/`. Supply a fresh directory as the first argument when packing another version.
+The pack step compares the public API with the published 4.0.0 baseline and checks both assemblies, XML documentation, package dependencies and README parity. The validated archive is written to `artifacts/package/`. Supply a fresh directory as the first argument when packing another version.
 
 ## Mutation testing
 
@@ -40,6 +40,6 @@ dotnet stryker --config-file ../../stryker-config.json --skip-version-check
 
 ## Rehearse and release
 
-1. Set the package version on `main` and wait for CI to pass. Open **Actions → NuGet release → Run workflow**, select `main`, and dispatch the run. Verify that the publish job is skipped and download the `nuget-package-<attempt>` artifact from the run summary.
-2. When ready to publish, create and push an annotated tag `vX.Y.Z` on the reviewed commit from `main`. Use the exact package version for `X.Y.Z`. The tag run repeats validation and rejects malformed tags or version mismatches. Approve the `nuget` deployment if the environment requires approval.
+1. In a release PR, choose an unused stable version, move the approved Unreleased entries to a dated changelog section and set the package version. Merge after `Validate` passes and wait for CI on `main`. Open **Actions → NuGet release → Run workflow**, select `main`, and dispatch the run. Verify that the publish job is skipped and download the `nuget-package-<attempt>` artifact from the run summary.
+2. When ready to publish, create and push an annotated tag `vX.Y.Z` on the reviewed commit from `main`. Use the exact package version for `X.Y.Z`. The tag run repeats validation and rejects commits outside the history of `main`, malformed tags or version mismatches. Approve the `nuget` deployment if the environment requires approval.
 3. Verify that NuGet.org lists the expected version after indexing. If validation fails, inspect the workflow output before tagging a corrected package version. For a published regression, unlist the affected version if needed and publish a fixed version under a new tag.

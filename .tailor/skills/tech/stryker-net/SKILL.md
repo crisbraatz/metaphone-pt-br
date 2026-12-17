@@ -13,7 +13,9 @@ Pin the stable Stryker.NET version in the repository tool manifest. Point the co
 - Inspect surviving mutations and add tests where an observable contract change went undetected. Review timeouts and build failures separately from surviving mutations.
 - Keep report artifacts available in CI. Treat equivalent mutants as a documented case-by-case decision.
 
-## Sources
+## References
 
 - [Stryker.NET configuration](https://stryker-mutator.io/docs/stryker-net/configuration/)
 - [Stryker.NET 5.2.0](https://github.com/stryker-mutator/stryker-net/releases/tag/dotnet-stryker@5.2.0)
+
+Stryker.NET 5.2.0 and official documentation. Documentation accessed on 2026-12-17.
