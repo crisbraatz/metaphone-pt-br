@@ -13,12 +13,4 @@ MetaphonePtBr is a public, solo-maintained GitHub project. This guide records th
 
 Use a creation-only ruleset for `v*` with an administrator bypass. In a separate ruleset, block changes, deletion and force pushes with no bypass. Limit the `nuget` environment to release tags and configure Trusted Publishing for this repository, workflow and environment. Follow the [deployment guide](deploy.md) for the dry run, checksum verification and publication. A merge alone does not publish a package.
 
-## Preparing a stable release
-
-Before tagging, fetch remote tags and identify the highest stable version for this
-product by numeric version order. Compare it with published GitHub Releases and NuGet.
-Stop on discrepancies. Review the diff since that tag and explain the proposed
-major (incompatible), minor (compatible feature), patch (compatible fix) or no
-release decision. Ask the maintainer to confirm the version, including the first
-release. Recheck the baseline before creating the tag. Use one nonempty changelog
-section for the approved version. Never move an existing tag.
+The release workflow checks the previous stable tag against both NuGet and GitHub Releases. It requires one nonempty changelog section for the new version and publishes those notes on GitHub after NuGet indexes the package.
