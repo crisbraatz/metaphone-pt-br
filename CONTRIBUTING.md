@@ -26,4 +26,4 @@ dotnet run -c Release --project benchmarks/MetaphonePtBr.Benchmarks -- --filter 
 
 ## Submit a pull request
 
-Open a pull request against `main`. Describe the behavior your change affects, link the relevant issue if there is one, and record the checks you ran.
+Open a pull request against `main`. The [repository policy](docs/repository.md) requires the `Validate` check before merge. Describe the behavior your change affects, link the relevant issue if there is one, and record the checks you ran.
