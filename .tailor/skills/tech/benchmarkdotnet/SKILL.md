@@ -20,3 +20,5 @@ Keep the benchmark project separate from the library package. Use the repository
 - [BenchmarkDotNet good practices](https://benchmarkdotnet.org/articles/guides/good-practices.html)
 - [Memory allocation diagnoser](https://benchmarkdotnet.org/articles/configs/diagnosers.html)
 - [BenchmarkDotNet v0.15.8 release](https://github.com/dotnet/BenchmarkDotNet/releases/tag/v0.15.8)
+
+BenchmarkDotNet v0.15.8 and official documentation. Documentation accessed on 2026-12-17.

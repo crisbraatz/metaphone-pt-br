@@ -25,3 +25,5 @@ Run the configured test command for the relevant project and then the full solut
 - [Getting started with xUnit.net v3](https://xunit.net/docs/getting-started/v3/getting-started)
 - [Theory data attributes](https://xunit.net/docs/getting-started/v3/theory-data-attributes)
 - [Typed member data analyzer](https://xunit.net/xunit.analyzers/rules/xUnit1042)
+
+xUnit.net v3 4.0.4 documentation accessed on 2026-12-17.
